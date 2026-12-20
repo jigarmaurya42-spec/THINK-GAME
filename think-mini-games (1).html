@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101225">
+<title>THINK — Mini Games</title>
+<style>
+:root{--bg:#0b0d1b;--panel:#151932;--panel2:#1d2344;--text:#f5f6ff;--muted:#aab0d0;--cyan:#5de4ff;--violet:#9b7bff;--green:#77edb2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#28205a 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{padding:22px max(20px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}
+.logo{font-size:26px;font-weight:900;letter-spacing:3px}.logo span{color:var(--cyan)}.score{background:#202647;padding:10px 14px;border-radius:14px;font-weight:700}
+main{max-width:1050px;margin:auto;padding:34px 20px 60px}.hero{padding:26px 0 30px}.tag{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.04;margin:12px 0}.hero p{color:var(--muted);max-width:570px;line-height:1.6}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #ffffff18;border-radius:20px;padding:20px;min-height:190px;display:flex;flex-direction:column}.emoji{font-size:34px}.card h2{margin:13px 0 5px;font-size:20px}.card p{color:var(--muted);font-size:14px;line-height:1.5;flex:1}.btn{border:0;border-radius:12px;background:linear-gradient(100deg,var(--violet),#5b8cff);color:white;font-weight:800;padding:12px 16px;cursor:pointer;font-size:14px}.btn:hover{filter:brightness(1.12)}.secondary{background:#2b3156}.panel{margin-top:24px;background:var(--panel);border:1px solid #ffffff20;border-radius:20px;padding:22px;min-height:210px}.panel h2{margin-top:0}.muted{color:var(--muted)}.game-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.choices{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.choice{background:#252c50;border:1px solid #515b8c;color:white;padding:13px 17px;border-radius:12px;cursor:pointer;font-size:17px}.choice:focus,.choice:hover{border-color:var(--cyan)}input{background:#0d1128;border:1px solid #465078;color:white;border-radius:10px;padding:12px;width:100%;max-width:300px;font-size:16px}.big{font-size:34px;font-weight:900;color:var(--cyan);margin:12px 0}.feedback{color:var(--green);font-weight:700;min-height:24px}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="logo">TH<span>I</span>NK</div><div class="score">⭐ Points: <span id="points">0</span></div></header>
+<main>
+<section class="hero"><div class="tag">PLAY • THINK • IMPROVE</div><h1>Small games.<br><span style="color:var(--cyan)">Big brain energy.</span></h1><p>Welcome to THINK, your mini-game playground. Pick a game, beat your best score and collect points just for fun.</p></section>
+<section class="games">
+<article class="card"><div class="emoji">🧠</div><h2>Quick Quiz</h2><p>Answer a short general-knowledge question.</p><button class="btn" onclick="startQuiz()">Play now</button></article>
+<article class="card"><div class="emoji">🃏</div><h2>Memory Match</h2><p>Find matching pairs and train your memory.</p><button class="btn" onclick="startMemory()">Play now</button></article>
+<article class="card"><div class="emoji">⚡</div><h2>Speed Tap</h2><p>Tap the target as many times as you can in 10 seconds.</p><button class="btn" onclick="startTap()">Play now</button></article>
+<article class="card"><div class="emoji">🔢</div><h2>Number Guess</h2><p>Guess the secret number from 1 to 20.</p><button class="btn" onclick="startGuess()">Play now</button></article>
+</section>
+<section class="panel" id="game"><h2>Choose a game to begin</h2><p class="muted">Your games will appear here. Points are saved on this device.</p></section>
+</main>
+<footer>THINK • A fun mini-game project. Points have no cash value.</footer>
+<script>
+let points=Number(localStorage.getItem('thinkPoints')||0);
+const pointEl=document.getElementById('points'), panel=document.getElementById('game');
+function refresh(){pointEl.textContent=points;localStorage.setItem('thinkPoints',String(points))}
+function award(n){points+=n;refresh()}
+function startQuiz(){panel.innerHTML=`<h2>🧠 Quick Quiz</h2><p>Which planet is known as the Red Planet?</p><div class="choices"><button class="choice" onclick="quizAnswer(false)">Venus</button><button class="choice" onclick="quizAnswer(true)">Mars</button><button class="choice" onclick="quizAnswer(false)">Jupiter</button></div><div class="feedback" id="fb"></div>`}
+function quizAnswer(ok){let f=document.getElementById('fb');if(ok){f.textContent='Correct! +10 points';award(10)}else{f.textContent='Not quite. The answer is Mars.'}}
+let deck=[],flipped=[],matched=0;
+function startMemory(){deck=['🍋','🍋','🚀','🚀','🐼','🐼','🎧','🎧'];deck.sort(()=>Math.random()-.5);flipped=[];matched=0;panel.innerHTML='<h2>🃏 Memory Match</h2><p class="muted">Find all four matching pairs.</p><div class="choices" id="cards"></div><div class="feedback" id="fb"></div>';deck.forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent='❔';b.dataset.value=v;b.dataset.index=i;b.onclick=()=>flip(b);document.getElementById('cards').appendChild(b)})}
+function flip(b){if(b.textContent!=='❔'||flipped.length===2)return;b.textContent=b.dataset.value;flipped.push(b);if(flipped.length===2){if(flipped[0].dataset.value===flipped[1].dataset.value){matched++;flipped=[];if(matched===4){document.getElementById('fb').textContent='You matched every pair! +20 points';award(20)}}else{let pair=flipped;setTimeout(()=>{pair.forEach(x=>x.textContent='❔');flipped=[]},650)}}}
+let tapCount=0,tapTimer=null;
+function startTap(){clearInterval(tapTimer);tapCount=0;panel.innerHTML=`<h2>⚡ Speed Tap</h2><p>Tap the button as often as you can before the 10-second timer ends.</p><div class="big" id="timer">10</div><button class="btn" id="tapBtn">TAP!</button><p> Taps: <b id="taps">0</b></p><div class="feedback" id="fb"></div>`;let left=10;document.getElementById('tapBtn').onclick=()=>{if(left>0){tapCount++;document.getElementById('taps').textContent=tapCount}};tapTimer=setInterval(()=>{left--;document.getElementById('timer').textContent=left;if(left<=0){clearInterval(tapTimer);let earned=Math.min(20,Math.floor(tapCount/2));document.getElementById('fb').textContent=`Time! You earned ${earned} points.`;award(earned)}},1000)}
+let secret=0,tries=0;
+function startGuess(){secret=1+Math.floor(Math.random()*20);tries=0;panel.innerHTML=`<h2>🔢 Number Guess</h2><p>I'm thinking of a number between 1 and 20. Can you find it?</p><input id="guess" type="number" min="1" max="20" placeholder="Enter a number"><div class="game-actions"><button class="btn" onclick="checkGuess()">Check guess</button><button class="btn secondary" onclick="startGuess()">New number</button></div><div class="feedback" id="fb"></div>`}
+function checkGuess(){let input=document.getElementById('guess'),v=Number(input.value),f=document.getElementById('fb');if(!input.value||v<1||v>20){f.textContent='Enter a number from 1 to 20.';return}tries++;if(v===secret){f.textContent=`Correct! You got it in ${tries} tries. +10 points`;award(10)}else f.textContent=v<secret?'Too low — try again!':'Too high — try again!'}
+refresh();
+</script>
+</body>
+</html>
